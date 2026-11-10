@@ -1,6 +1,4 @@
-def main():
-    print("Hello from label-lookup!")
-
+from agent import main
 
 if __name__ == "__main__":
     main()
