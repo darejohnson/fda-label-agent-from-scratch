@@ -4,6 +4,7 @@ import json
 
 import anthropic
 from dotenv import load_dotenv
+from conversation import Conversation
 
 from tools import get_label_section, search_drug_label
 
@@ -83,9 +84,9 @@ def run_tool(name: str, tool_input: dict) -> tuple[str, bool]:
     return json.dumps(result), is_error
 
 
-def answer(client: anthropic.Anthropic, messages: list, question: str) -> str:
-    """Add the question to the conversation, run the tool loop, and return Claude's final answer."""
-    messages.append({"role": "user", "content": question})
+def answer(client: anthropic.Anthropic, conversation: Conversation, question: str) -> str:
+    """Add the question to the conversation, run the tool loop, and return agent's final answer."""
+    conversation.add_user_message(question)
 
     for _ in range(MAX_TOOL_ROUNDS + 1):
         response = client.beta.messages.create(
@@ -93,7 +94,7 @@ def answer(client: anthropic.Anthropic, messages: list, question: str) -> str:
             max_tokens=16000,
             system=SYSTEM_PROMPT,
             tools=TOOLS,
-            messages=messages,
+            messages=conversation.messages,
             output_config={"effort": "medium"},
             # If a safety classifier declines, the API retries on a fallback model in the same call.
             betas=["server-side-fallback-2026-07-01"],
@@ -107,7 +108,7 @@ def answer(client: anthropic.Anthropic, messages: list, question: str) -> str:
             return "Sorry, I can't help with that request."
 
         # Append the full content (thinking and tool_use blocks too), not just the text.
-        messages.append({"role": "assistant", "content": response.content})
+        conversation.add_assistant_content(response.content)
 
         if response.stop_reason != "tool_use":
             text = "".join(block.text for block in response.content if block.type == "text")
@@ -126,7 +127,7 @@ def answer(client: anthropic.Anthropic, messages: list, question: str) -> str:
                     "is_error": is_error,
                 })
         # All results go back together in one user message.
-        messages.append({"role": "user", "content": tool_results})
+        conversation.add_tool_results(tool_results)
 
     return f"Stopped: no final answer after {MAX_TOOL_ROUNDS} tool rounds."
 
@@ -134,7 +135,7 @@ def answer(client: anthropic.Anthropic, messages: list, question: str) -> str:
 def main() -> None:
     load_dotenv()
     client = anthropic.Anthropic()
-    messages = []
+    conversation = Conversation()
 
     print("FDA Label Lookup. Ask about a drug label, or type 'quit' to exit.")
     while True:
@@ -148,7 +149,7 @@ def main() -> None:
             continue
 
         try:
-            print(f"\nAgent: {answer(client, messages, question)}")
+            print(f"\nAgent: {answer(client, conversation, question)}")
         except anthropic.AuthenticationError:
             print("Invalid API key. Check ANTHROPIC_API_KEY in your .env file.")
             break
