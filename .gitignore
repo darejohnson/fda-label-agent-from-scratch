@@ -17,3 +17,6 @@ wheels/
 
 # Tooling
 .pytest_cache/
+
+# Eval output (regenerated on every run)
+artifacts/

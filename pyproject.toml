@@ -14,3 +14,10 @@ dependencies = [
 dev = [
     "pytest>=9.1.1",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Tests marked "integration" call the real openFDA API; run them with: pytest -m integration
+addopts = "-m 'not integration'"
+markers = ["integration: calls the live openFDA API (needs network)"]

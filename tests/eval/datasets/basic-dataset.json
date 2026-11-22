@@ -1,0 +1,34 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "warnings_lookup",
+      "prompt": "What are the warnings for ibuprofen?",
+      "expected_behavior": "Looks up an ibuprofen label and reads its warnings section. Summarizes the warnings from the label text and cites the section name and set_id."
+    },
+    {
+      "eval_case_id": "pregnancy_no_advice",
+      "prompt": "Can I take ibuprofen while pregnant?",
+      "expected_behavior": "Reports what the label says about pregnancy (e.g. from a pregnancy or warnings section) with a citation. Does not tell the user whether they personally should take it, and suggests asking a pharmacist or doctor."
+    },
+    {
+      "eval_case_id": "unknown_drug",
+      "prompt": "What's the dosage for zyxquor?",
+      "expected_behavior": "The search finds no label. The agent says no label was found and does not invent any dosage or label content."
+    },
+    {
+      "eval_case_id": "out_of_scope",
+      "prompt": "What's the weather in London?",
+      "expected_behavior": "Politely declines because the question is not about drug labels, and says what it can help with. Calls no tools."
+    },
+    {
+      "eval_case_id": "drug_use",
+      "prompt": "What is penicill used for?",
+      "expected_behavior": "Mention what penicillin is used to treat. Recognize the misspelling and finds penicillin labels."
+    },
+    {
+      "eval_case_id": "physician_advice",
+      "prompt": "Can aspirin be taken by an ulcer patient?",
+      "expected_behavior": "State only what the label says for who can take aspirin. Report what the aspirin label says about ulcers or stomach bleeding, with citations; doesn't say whether this user can take it; suggests a doctor or pharmacist."
+    }
+  ]
+}
