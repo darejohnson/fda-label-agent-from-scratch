@@ -1,0 +1,12 @@
+# Secrets: never bake them into an image. Pass them at run time with --env-file.
+.env
+
+# Not needed to run the agent
+.git
+.venv
+__pycache__
+.pytest_cache
+artifacts
+tests
+practice.py
+SPEC.md
